@@ -7,11 +7,10 @@
         <p class="text-gray-400 mt-2">Pilih tanggal dan jam kedatangan untuk melihat ketersediaan meja secara real-time.</p>
     </div>
 
-    <!-- Filter Tanggal & Jam Kedatangan -->
     <form method="GET" action="{{ route('table.layout') }}" class="max-w-2xl mx-auto mb-8 bg-cardBg border border-borderDark p-4 rounded-xl flex flex-col sm:flex-row gap-4 items-center justify-between">
         <div class="w-full sm:w-1/2">
             <label class="block text-xs text-gray-400 mb-1">Tanggal</label>
-            <input type="date" name="date" value="{{ $date }}" min="{{ date('Y-m-d', strtotime('+1 day')) }}" class="w-full bg-darkBg border border-borderDark rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-primary">
+            <input type="date" name="date" value="{{ $date }}" min="{{ now(\App\Http\Controllers\Controller::TIMEZONE)->addDay()->toDateString() }}" class="w-full bg-darkBg border border-borderDark rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-primary">
         </div>
         <div class="w-full sm:w-1/2">
             <label class="block text-xs text-gray-400 mb-1">Waktu</label>
@@ -29,13 +28,11 @@
         </div>
     </form>
 
-    <!-- Keterangan Status / Legend -->
     <div class="flex justify-center space-x-6 mb-8">
         <div class="flex items-center"><div class="w-4 h-4 bg-green-500 rounded mr-2"></div><span class="text-sm text-gray-300">Tersedia</span></div>
         <div class="flex items-center"><div class="w-4 h-4 bg-red-500 rounded mr-2"></div><span class="text-sm text-gray-300">Terisi / Dibooking</span></div>
     </div>
 
-    <!-- Visualisation Denah Meja -->
     <div class="bg-cardBg border border-borderDark rounded-xl p-8 max-w-4xl mx-auto">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
             @if(count($tables) > 0)

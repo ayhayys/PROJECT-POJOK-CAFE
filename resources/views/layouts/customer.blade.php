@@ -1,83 +1,143 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ config('Customer Dashboard', 'Pojok Cafe') }}</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Alpine.js -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#D97D54',
-                        darkBg: '#2D2D2D',
-                        cardBg: '#3D3D3D',
-                        borderDark: '#4D4D4D'
-                    }
-                }
-            }
-        }
-    </script>
+    @vite(['resources/css/cafe.css', 'resources/js/app.js'])
 </head>
 <body class="bg-darkBg text-white font-sans antialiased">
 
-    <!-- Navbar -->
-    <nav class="bg-cardBg border-b border-borderDark sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <!-- Logo & Menu Kiri -->
-                <div class="flex items-center">
-                    <a href="{{ route('home') }}" class="text-2xl font-bold text-primary">Pojok Cafe</a>
-                    <div class="hidden md:ml-10 md:flex md:space-x-8">
-                        <a href="{{ route('home') }}" class="hover:text-primary transition">Beranda</a>
-                        <a href="{{ route('menu') }}" class="hover:text-primary transition">Daftar Menu</a>
-                        <a href="{{ route('reservation') }}" class="hover:text-primary transition">Reservasi Meja</a>
-                        <a href="{{ route('table.layout') }}" class="hover:text-primary transition">Denah Meja</a>
-                    </div>
+    @php
+        $navLinks = [
+            ['route' => 'home', 'label' => 'Beranda'],
+            ['route' => 'menu', 'label' => 'Daftar Menu'],
+            ['route' => 'reservation', 'label' => 'Reservasi Meja'],
+            ['route' => 'table.layout', 'label' => 'Denah Meja'],
+        ];
+        if (auth()->check()) {
+            $navLinks[] = ['route' => 'history', 'label' => 'Riwayat'];
+        }
+
+        $hasHero = $__env->hasSection('hero');
+    @endphp
+
+    <header class="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4"
+            x-data="{ mobileOpen: false, scrolled: false }"
+            x-init="scrolled = window.scrollY > 10"
+            @scroll.window="scrolled = window.scrollY > 10"
+            @resize.window="if (window.innerWidth >= 1024) mobileOpen = false"
+            @keydown.escape.window="mobileOpen = false"
+            @click.outside="mobileOpen = false">
+
+        <nav class="mx-auto max-w-6xl rounded-full border transition-all duration-300"
+             :class="scrolled || mobileOpen
+                ? 'bg-darkBg/70 border-white/10 shadow-lg shadow-black/40 backdrop-blur-md'
+                : 'bg-darkBg/30 border-white/5 backdrop-blur-sm'">
+            <div class="flex h-14 items-center justify-between gap-2 pl-5 pr-2 sm:h-16 sm:pl-6 sm:pr-3">
+                <a href="{{ route('home') }}" class="shrink-0 text-xl font-bold text-primary sm:text-2xl">Pojok Cafe</a>
+
+                <div class="hidden items-center gap-1 lg:flex">
+                    @foreach($navLinks as $link)
+                        @php $isActive = request()->routeIs($link['route']); @endphp
+                        <a href="{{ route($link['route']) }}"
+                           @if($isActive) aria-current="page" @endif
+                           class="rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 {{ $isActive ? 'bg-primary/20 text-primary ring-1 ring-primary/40' : 'text-gray-300 hover:bg-white/10 hover:text-primary' }}">
+                            {{ $link['label'] }}
+                        </a>
+                    @endforeach
                 </div>
 
-                <!-- Menu Kanan (Auth & Cart) -->
-                <div class="flex items-center space-x-6">
+                <div class="flex items-center gap-1 sm:gap-2">
                     @auth
-                        <a href="{{ route('history') }}" class="hover:text-primary">Riwayat</a>
-                        <form method="POST" action="{{ route('logout') }}" class="inline">
+                        <form method="POST" action="{{ route('logout') }}" class="hidden lg:block">
                             @csrf
-                            <button type="submit" class="text-sm text-gray-300 hover:text-white">Logout</button>
+                            <button type="submit" class="rounded-full px-4 py-2 text-sm text-gray-300 transition-colors hover:bg-white/10 hover:text-white">Logout</button>
                         </form>
                     @else
-                        <div class="flex items-center space-x-4">
-                            <a href="{{ route('login') }}" class="text-sm text-gray-300 hover:text-primary transition">Login</a>
-                            <a href="{{ route('register') }}" class="text-sm bg-primary hover:bg-orange-600 text-white px-4 py-2 rounded-lg transition font-semibold">Daftar</a>
-                        </div>
+                        <a href="{{ route('login') }}" class="hidden rounded-full px-4 py-2 text-sm text-gray-300 transition-colors hover:bg-white/10 hover:text-primary sm:inline-block">Login</a>
+                        <a href="{{ route('register') }}" class="hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-600 sm:inline-block">Daftar</a>
                     @endauth
 
-                    <!-- Cart Trigger -->
-                    <button type="button" onclick="openCart()" class="relative text-white hover:text-primary transition">
+                    <button type="button" onclick="openCart()" class="relative rounded-full p-2.5 text-white transition-colors hover:bg-white/10 hover:text-primary" aria-label="Buka keranjang">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                        <span id="cart_badge" class="absolute -top-2 -right-2 bg-primary text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center hidden"></span>
+                        <span id="cart_badge" class="absolute top-0.5 right-0.5 bg-primary text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center hidden"></span>
+                    </button>
+
+                    <button type="button" @click="mobileOpen = !mobileOpen" class="rounded-full p-2.5 text-white transition-colors hover:bg-white/10 hover:text-primary lg:hidden" aria-label="Buka menu navigasi" :aria-expanded="mobileOpen.toString()">
+                        <svg x-show="!mobileOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        <svg x-show="mobileOpen" x-cloak class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 </div>
             </div>
-        </div>
-    </nav>
+        </nav>
 
-    <!-- Main Content -->
-    <main class="min-h-screen">
+        <div x-show="mobileOpen" x-cloak
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 -translate-y-2"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 -translate-y-2"
+             class="mx-auto mt-2 max-w-6xl rounded-3xl border border-white/10 bg-darkBg/80 p-3 shadow-lg shadow-black/40 backdrop-blur-md lg:hidden">
+            <div class="space-y-1">
+                @foreach($navLinks as $link)
+                    @php $isActive = request()->routeIs($link['route']); @endphp
+                    <a href="{{ route($link['route']) }}"
+                       @if($isActive) aria-current="page" @endif
+                       class="block rounded-2xl px-4 py-3 text-sm font-medium transition-colors duration-200 {{ $isActive ? 'bg-primary/20 text-primary ring-1 ring-primary/40' : 'text-gray-300 hover:bg-white/10 hover:text-primary' }}">
+                        {{ $link['label'] }}
+                    </a>
+                @endforeach
+            </div>
+
+            <div class="mt-3 border-t border-white/10 pt-3">
+                @auth
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="block w-full rounded-2xl px-4 py-3 text-left text-sm font-medium text-red-400 transition-colors hover:bg-red-500/10">Logout</button>
+                    </form>
+                @else
+                    <div class="grid grid-cols-2 gap-2 sm:hidden">
+                        <a href="{{ route('login') }}" class="rounded-2xl border border-white/10 px-4 py-3 text-center text-sm text-gray-300 transition-colors hover:bg-white/10 hover:text-primary">Login</a>
+                        <a href="{{ route('register') }}" class="rounded-2xl bg-primary px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-orange-600">Daftar</a>
+                    </div>
+                    <p class="hidden px-4 py-1 text-xs text-gray-400 sm:block">Login untuk reservasi meja dan melihat riwayat pesanan.</p>
+                @endauth
+            </div>
+        </div>
+    </header>
+
+    <main class="relative min-h-screen {{ $hasHero ? '' : 'pt-24 sm:pt-28' }}">
+        @yield('hero')
+
+        @if(session('success') || $errors->any())
+            <div class="max-w-4xl mx-auto px-4 space-y-3 {{ $hasHero ? 'absolute inset-x-0 top-24 z-30 sm:top-28 [&>div]:bg-darkBg/80 [&>div]:backdrop-blur-md' : 'pt-2' }}">
+                @if(session('success'))
+                    <div class="bg-green-500 bg-opacity-20 border border-green-500 text-green-400 p-4 rounded-lg">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                @if($errors->any())
+                    <div class="bg-red-500 bg-opacity-20 border border-red-500 text-red-500 p-4 rounded-lg">
+                        <ul class="list-disc pl-5">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+            </div>
+        @endif
+
         @yield('content')
     </main>
 
-    <!-- Footer -->
     <footer class="bg-cardBg border-t border-borderDark py-8 text-center text-sm text-gray-400">
         &copy; 2026 Pojok Cafe. Deserves better.
     </footer>
 
-    <!-- ========================================== -->
-    <!-- SIDEBAR KERANJANG PESANAN -->
-    <!-- ========================================== -->
     <div id="cartOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden transition-opacity" onclick="closeCart()"></div>
 
     <div id="cartSidebar" class="fixed top-0 right-0 h-full w-full sm:w-96 bg-cardBg shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
@@ -92,7 +152,6 @@
         </div>
 
         <div id="cart_items_list" class="flex-1 overflow-y-auto p-4 space-y-4">
-            <!-- Item keranjang masuk ke sini -->
         </div>
 
         <form action="{{ route('checkout') }}" method="POST" id="checkoutForm" class="bg-cardBg border-t border-borderDark">
@@ -102,7 +161,7 @@
             <div class="p-4">
                 <div class="mb-4">
                     <label class="block text-sm text-gray-300 mb-2">Tanggal Dihidangkan</label>
-                    <input type="date" name="serve_date" required min="{{ date('Y-m-d') }}" 
+                    <input type="date" name="serve_date" required min="{{ now(\App\Http\Controllers\Controller::TIMEZONE)->toDateString() }}"
                            class="w-full bg-darkBg border border-borderDark rounded-lg px-4 py-2 text-white focus:outline-none focus:border-primary">
                 </div>
 
@@ -127,13 +186,9 @@
         </form>
     </div>
 
-    <!-- ========================================== -->
-    <!-- SCRIPT LOGIKA KERANJANG -->
-    <!-- ========================================== -->
     <script>
         let cart = JSON.parse(localStorage.getItem('kafe_cart')) || [];
 
-        // Menghapus data keranjang lokal jika checkout berhasil
         @if(session('clear_cart'))
             localStorage.removeItem('kafe_cart');
             cart = [];
@@ -225,7 +280,7 @@
         document.getElementById('checkoutForm')?.addEventListener('submit', function(e) {
             if(cart.length === 0) {
                 e.preventDefault();
-                alert('Keranjang belanja Anda masih kosong!');
+                window.cafeAlert({ title: 'Keranjang Kosong', message: 'Tambahkan menu ke keranjang terlebih dahulu sebelum checkout.' });
             }
         });
 

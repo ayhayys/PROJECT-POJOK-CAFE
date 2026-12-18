@@ -6,23 +6,12 @@
         <h2 class="text-3xl font-bold mb-2 text-primary">Reservasi Meja</h2>
         <p class="text-gray-400 mb-8">Pastikan tempat duduk Anda untuk berbuka puasa.</p>
 
-        @if ($errors->any())
-            <div class="bg-red-500 bg-opacity-20 border border-red-500 text-red-500 p-4 rounded-lg mb-6">
-                <ul class="list-disc pl-5">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
         <form action="{{ route('reservation.store') }}" method="POST" class="space-y-6">
             @csrf
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- Tanggal & Waktu -->
                 <div>
                     <label class="block text-sm font-medium text-gray-300 mb-2">Tanggal Reservasi</label>
-                    <input type="date" name="date" value="{{ old('date', $date) }}" min="{{ date('Y-m-d', strtotime('+1 day')) }}" required
+                    <input type="date" name="date" value="{{ old('date', $date) }}" min="{{ now(\App\Http\Controllers\Controller::TIMEZONE)->addDay()->toDateString() }}" required
                            class="w-full bg-darkBg border border-borderDark rounded-lg px-4 py-3 focus:outline-none focus:border-primary text-white">
                     <p class="text-xs text-gray-500 mt-1">Minimal reservasi H+1</p>
                 </div>
@@ -36,7 +25,6 @@
                     </select>
                 </div>
 
-                <!-- Jumlah Orang & Pilihan Meja dari DB -->
                 <div>
                     <label class="block text-sm font-medium text-gray-300 mb-2">Jumlah Orang</label>
                     <input type="number" name="pax" min="1" max="10" value="{{ old('pax', 2) }}" required
@@ -65,7 +53,6 @@
                 </div>
             </div>
 
-            <!-- Catatan Khusus -->
             <div>
                 <label class="block text-sm font-medium text-gray-300 mb-2">Catatan Khusus (Opsional)</label>
                 <textarea name="notes" rows="3" placeholder="Misal: Sediakan kursi bayi"

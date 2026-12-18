@@ -11,7 +11,6 @@ class Category extends Model
 
     protected $fillable = ['name'];
 
-    // Relasi yang sebelumnya hilang
     public function menus()
     {
         return $this->hasMany(Menu::class);

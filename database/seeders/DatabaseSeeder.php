@@ -8,25 +8,20 @@ use App\Models\User;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // Membuat akun Owner
         User::updateOrCreate(
-            ['email' => 'owner@kafe-ramadhan.com'], // Cari berdasarkan email agar tidak duplikat
+            ['email' => 'owner@pojok-cafe.com'],
             [
                 'name' => 'Owner',
                 'phone' => '081234567890',
                 'role' => 'owner',
-                'password' => Hash::make('owner123'), // Fungsi Hash::make() ini yang mencegah error Bcrypt
+                'password' => Hash::make('owner123'),
             ]
         );
 
-        // Membuat akun Kasir sekalian
         User::updateOrCreate(
-            ['email' => 'cashier@kafe-ramadhan.com'],
+            ['email' => 'cashier@pojok-cafe.com'],
             [
                 'name' => 'Cashier',
                 'phone' => '089876543210',
